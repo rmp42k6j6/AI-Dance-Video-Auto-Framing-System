@@ -1,0 +1,81 @@
+
+# ==============================
+# Python
+# ==============================
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Python Virtual Environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python Cache & Build
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
+
+# ==============================
+# IDE & Editor
+# ==============================
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ==============================
+# Environment & Sensitive Files
+# ==============================
+.env
+.env.*
+!.env.example
+
+# ==============================
+# Logs & Temporary Files
+# ==============================
+*.log
+*.tmp
+*.temp
+*.bak
+
+# ==============================
+# Video & Image Processing
+# ==============================
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+*.wmv
+
+# Temporary Images
+*.jpg
+*.jpeg
+*.png
+*.bmp
+
+# ==============================
+# Model Weights
+# ==============================
+*.pt
+*.pth
+*.onnx
+*.engine
+
+# ==============================
+# Output & Temporary Directories
+# ==============================
+output/
+outputs/
+temp/
+tmp/
+cache/
+runs/
+
+yolo11n_openvino_model/
+一些ffmpeg影片剪輯.txt
