@@ -117,6 +117,7 @@ YOLO_tracker/
 ├── .gitignore          # 排除影片、模型權重與暫存檔
 ├── YOLO_track.py       # 追蹤、動態取景與影片輸出
 ├── export_model.py     # YOLO Pose 模型匯出工具
+├── comparison_TOESA_demo.gif # 原始影片與 AI 自動取景結果比較
 ├── requirements.txt    # Python 套件需求
 └── README.md           # 專案與操作說明
 ```
