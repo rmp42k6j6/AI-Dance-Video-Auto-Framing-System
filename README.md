@@ -1,81 +1,135 @@
-
 # AI Dance Video Auto-Framing System
 
-An AI-powered video processing application for automatic person tracking and intelligent video framing.
+以 Python、YOLO11 Pose 與 ByteTrack 製作的舞蹈影片自動取景工具。使用者在影片第一個畫面框選人物，程式追蹤目標並輸出直式影片，適合固定機位拍攝、需要人物跟隨取景的情境。
 
-## 1. Project Overview
+## Demo
 
-針對個人舞蹈影片拍攝需求，開發 AI 自動人物追蹤與智慧取景工具。
+以下為原始畫面與 AI 自動取景結果的並排比較：
 
-透過使用者指定追蹤目標，結合 Computer Vision 技術，自動調整影片裁切位置與範圍，將固定視角拍攝的影片轉換為人物跟隨式的直式影片，降低人工後製成本。
+![原始影片與 AI 自動取景結果比較](comparison_TOESA_demo.gif)
 
-## 2. Motivation
+## 功能
 
-平時有自行拍攝舞蹈影片的習慣，但在缺乏攝影協助的情況下，通常只能透過固定腳架拍攝，再利用後製軟體手動調整影片取景。
+- 使用 YOLO11 Pose 偵測人物與姿態關鍵點，並以 ByteTrack 維持影格間的追蹤 ID。
+- 以 OpenCV 框選目標人物，並透過 IoU 將選取區域配對到追蹤結果。
+- 以 Kalman Filter 預測人物位置，搭配 Dead Zone 與平滑控制減少鏡頭抖動。
+- 依軀幹比例與移動速度調整裁切範圍，將影片轉為直式構圖。
+- 使用 FFmpeg 將原影片音訊合併至輸出影片。
+- 可在預覽視窗按 `R` 重新選擇追蹤目標，按 `Esc` 中止處理。
 
-傳統方式需要逐一設定關鍵影格，不僅耗費時間，人物移動時也容易產生不自然的鏡頭變化。
+## 技術
 
-因此，希望運用 Computer Vision 技術，開發一套能夠自動追蹤指定人物並動態調整取景範圍的影片處理工具，提升舞蹈影片後製效率。
-
-## 3. Features
-
-### 3.1 Person Detection & Tracking
-
-整合 YOLO11 Pose 與 ByteTrack，取得人物偵測結果、追蹤 ID 及人體姿態關鍵點資訊。
-
-### 3.2 Target Person Selection
-
-透過 OpenCV 提供使用者框選目標人物，並利用 IoU (Intersection over Union) 比對選取區域與偵測框，配對對應追蹤 ID，持續追蹤指定對象。
-
-### 3.3 Tracking Position Prediction
-
-使用 Kalman Filter 預測人物移動位置，結合 Dead Zone 與平滑化控制，減少鏡頭頻繁移動造成的畫面抖動。
-
-### 3.4 Intelligent Auto-Framing
-
-根據人體姿態關鍵點、軀幹比例及移動速度，動態調整影片裁切範圍與 Zoom，兼顧人物完整度與畫面構圖。
-
-### 3.5 Video Processing & Export
-
-使用 OpenCV 進行影格裁切、縮放及影片輸出，並整合 FFmpeg 保留原始影片音訊。
-
-## 4. Technology Stack
-
-| Category | Technologies |
+| 項目 | 使用技術 |
 |---|---|
-| Programming Language | Python |
-| Object Detection & Pose Estimation | YOLO11 Pose |
-| Object Tracking | ByteTrack |
-| Computer Vision | OpenCV |
-| Tracking Prediction | Kalman Filter |
-| Video Processing | FFmpeg |
+| 語言 | Python 3.10+ |
+| 人物偵測與人體姿態估測 | Ultralytics YOLO11 Pose |
+| 追蹤 | ByteTrack（Ultralytics tracker）|
+| 影像與影片處理 | OpenCV、NumPy |
+| 位置預測 | OpenCV Kalman Filter |
+| 音訊合併 | FFmpeg |
+| 可選模型匯出 | Ultralytics Export、OpenVINO 或 ONNX |
 
-## 5. System Workflow
+## 環境需求
 
-1. **Input Video** - 輸入原始影片。
-2. **Person Detection** - 使用 YOLO11 Pose 偵測影片中的人物。
-3. **Target Selection** - 使用者框選欲追蹤的人物。
-4. **Person Tracking** - 透過 ByteTrack 持續追蹤指定人物。
-5. **Position Prediction** - 使用 Kalman Filter 與平滑化機制調整追蹤位置。
-6. **Dynamic Framing** - 根據人物位置與姿態動態調整裁切範圍。
-7. **Video Export** - 輸出自動取景後的影片，並保留原始音訊。
+- Python 3.10 或更新版本。
+- FFmpeg，且 `ffmpeg` 指令需能從終端機找到。程式需要它將原始音訊合併至輸出影片。
+- CPU 可執行推論；若安裝了相容的 PyTorch CUDA 環境，程式會自動使用 CUDA。
+- 首次載入預設模型時，Ultralytics 可能會下載 `yolo11n-pose.pt`，需要網路連線。也可以自行下載模型並用 `--model` 指定路徑。
 
-## 6. Current Progress
+## 安裝
 
-目前已完成：
+在專案資料夾建立並啟用虛擬環境：
 
-- [x] 影片輸入與讀取
-- [x] 使用者選取指定追蹤人物
-- [x] 人物偵測與持續追蹤
-- [x] 動態裁切與 Zoom 調整
-- [x] 影片輸出及原始音訊保留
-- [x] 不同舞蹈場景的實際測試
+```powershell
+py -3.10 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
 
-目前系統已具備基本的影片自動追蹤與取景處理流程，仍持續進行功能完善與效能優化。
+若 PowerShell 不允許啟用腳本，可直接使用虛擬環境中的 Python 執行命令，例如：
 
-## 7. Future Roadmap
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
 
-- [ ] **GUI Development** - 開發圖形化操作介面，整合影片上傳、人物選取及影片輸出流程。
-- [ ] **Performance Optimization** - 優化模型推論與影片處理效能，縮短影片輸出時間。
-- [ ] **Tracking Stability** - 強化目標遺失後的重新識別與追蹤恢復能力。
-- [ ] **Feature Expansion** - 擴充多人場景下的指定人物追蹤能力，提升不同拍攝情境的適用性。
+請依照 PyTorch 官方安裝方式選擇適合電腦的 CPU 或 CUDA 版本。`requirements.txt` 中的 `torch` 是一般安裝設定；CUDA 環境可能需要以官方提供的指令安裝對應版本。
+
+## 使用方式
+
+指定輸入影片：
+
+```powershell
+python YOLO_track.py --input "D:\videos\dance.mp4"
+```
+
+預設輸出為輸入影片旁的 `dance - Output.mp4`。也可以指定輸出位置、模型與輸出尺寸：
+
+```powershell
+python YOLO_track.py --input "D:\videos\dance.mp4" --output "D:\videos\dance-vertical.mp4" --model yolo11n-pose.pt --width 1080 --height 1920
+```
+
+如果省略 `--input`，程式會提示輸入影片檔名；相對路徑以程式所在資料夾為基準。執行後在第一個影片畫面拖曳框選目標，再按 Enter 或 Space 確認。處理期間，預覽視窗按 `R` 可重新選人，按 `Esc` 可停止。
+
+常用參數：
+
+| 參數 | 預設值 | 說明 |
+|---|---:|---|
+| `--input` | 提示輸入 | 來源影片路徑 |
+| `--output` | 輸入檔名加 ` - Output.mp4` | 輸出影片路徑 |
+| `--model` | `yolo11n-pose.pt` | YOLO Pose 權重檔或 Ultralytics 模型名稱 |
+| `--width` / `--height` | `1080` / `1920` | 輸出影片尺寸 |
+| `--no-preview` | 關閉時為否 | 不顯示處理預覽視窗 |
+| `--torso-scale` | `2.55` | 裁切高度相對軀幹長度的比例；較大通常會顯示更多畫面 |
+| `--headroom` | `0.20` | 頭部上方留白比例 |
+| `--max-missed-frames` | `90` | 目標暫時消失時，最多沿用前一取景的影格數 |
+
+完整參數可用 `python YOLO_track.py --help` 查看。
+
+## 匯出模型（選用）
+
+`export_model.py` 以與追蹤程式相同的 `yolo11n-pose.pt` 為預設模型，預設匯出 OpenVINO 格式：
+
+```powershell
+python export_model.py
+```
+
+也可指定模型、格式或匯出尺寸：
+
+```powershell
+python export_model.py --model yolo11m-pose.pt --format onnx --imgsz 640
+```
+
+匯出功能由 Ultralytics 提供；格式所需的額外套件會依其環境要求安裝。模型匯出是額外工具，`YOLO_track.py` 目前預設直接載入 `.pt` Pose 權重，並不會自動改用匯出的 OpenVINO 或 ONNX 模型。
+
+## 處理流程
+
+1. 讀取影片並取得影格率。
+2. 在第一個畫面框選目標人物。
+3. 偵測人物、配對追蹤 ID，並估算位置與姿態。
+4. 平滑追蹤位置和裁切範圍，產生直式畫面。
+5. 輸出影片，並以 FFmpeg 合併來源影片音訊。
+
+## 專案結構
+
+```text
+YOLO_tracker/
+├── .gitignore          # 排除影片、模型權重與暫存檔
+├── YOLO_track.py       # 追蹤、動態取景與影片輸出
+├── export_model.py     # YOLO Pose 模型匯出工具
+├── requirements.txt    # Python 套件需求
+└── README.md           # 專案與操作說明
+```
+
+影片、模型權重與產生的模型目錄不會納入 Git。請自行準備輸入影片與模型；處理輸出預設寫在來源影片旁。
+
+## 已完成與限制
+
+目前包含影片讀取、互動式選人、人物追蹤、動態裁切、預覽、重新選擇目標、影片輸出與音訊合併，並以不同舞蹈場景進行實際測試。追蹤品質仍會受遮擋、光線、人物尺寸、快速移動及背景複雜度影響；目標短暫消失時會沿用上一個取景，重新接回目標則依最近位置估算，並非外觀辨識式重新識別。
+
+後續可改善：
+
+- 建立圖形化介面，整合影片選取、人物框選和輸出設定。
+- 評估模型推論與影片處理速度，加入可重現的效能數據。
+- 改善長時間遮擋後的目標重新識別與追蹤恢復。
+- 整理追蹤、取景與影片輸出模組，並補上自動化測試。
